@@ -42,9 +42,17 @@
                 </div>
                 <div class="stat">
                     <div class="status-icon">
+                        <img src="./static/images/temp.png" height=32px/>
+                    </div>
+                    <div class="status-text">Temp:</div>
+                    <div id="stats-cpu-temperature" class="status-text">-</div>
+                    <div class="status-text">&deg;C</div>
+                </div>
+                <div class="stat">
+                    <div class="status-icon">
                         <img src="./static/images/ram.png" height=32px/>
                     </div>
-                    <div class="status-text">Memory:</div>
+                    <div class="status-text">Free memory:</div>
                     <div id="stats-memory" class="status-text">-</div>
                 </div>
                 <a href="multimedia.html">
@@ -109,6 +117,7 @@
 
         function updateStats(stats) {
             updateValueWithEffect("stats-cpu-load", roundToTwoDecimals(stats[STREAM_CPU_LOAD]) + " %");
+            updateValueWithEffect("stats-cpu-temperature", roundToTwoDecimals(stats[STREAM_CPU_TEMPERATURE]));
             updateValueWithEffect("stats-memory", roundToTwoDecimals(kiloBytesToMegaBytes(stats[STREAM_MEMORY_FREE])) + " MB");
         }
     </script>
