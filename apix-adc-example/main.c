@@ -163,10 +163,15 @@ static int adc_sampling_cb(int sample, void *arg)
 		return EXIT_FAILURE;
 	}
 
-	data->number_of_samples--;
-	sample_mv = ldx_adc_convert_sample_to_mv(data->adc, sample);
-
-	printf("ADC sample acquired: %d (raw) - %2.f (mV)\n", sample, sample_mv);
+	/*
+	 * A sample may already be pending when sampling is stopped from cleanup().
+	 * Do not report samples beyond the number requested by the user.
+	 */
+	if (data->number_of_samples > 0) {
+		data->number_of_samples--;
+		sample_mv = ldx_adc_convert_sample_to_mv(data->adc, sample);
+		printf("ADC sample acquired: %d (raw) - %2.f (mV)\n", sample, sample_mv);
+	}
 
 	return EXIT_SUCCESS;
 }
