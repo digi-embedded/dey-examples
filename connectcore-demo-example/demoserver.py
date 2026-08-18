@@ -267,6 +267,12 @@ class RequestHandler(http.server.SimpleHTTPRequestHandler):
             try:
                 interfaces = NetworkInterface.list_interfaces() or []
                 for iface in interfaces:
+                    # Digi API X also reports non-IP interfaces such as CAN.
+                    # The dashboard only displays the supported Ethernet
+                    # interfaces, and querying CAN through NetworkInterface
+                    # incurs a timeout for every status refresh.
+                    if iface not in ("eth0", "eth1", "eth2"):
+                        continue
                     try:
                         net_iface = NetworkInterface.get(iface)
                         statistics = net_iface.get_statistics()
