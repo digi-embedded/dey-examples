@@ -2043,7 +2043,10 @@ def exec_cmd_nowait(command, *args):
     arguments = []
     for arg in args:
         arguments.extend(arg)
-    subprocess.Popen([command] + arguments, shell=True, stdout=subprocess.PIPE,
+    # The caller deliberately does not retain the Popen object, so piping its
+    # output can eventually block a verbose long-running process once the
+    # unread pipe fills. Detach output for these fire-and-forget commands.
+    subprocess.Popen([command] + arguments, shell=True, stdout=subprocess.DEVNULL,
                      stderr=subprocess.STDOUT, text=True)
 
 
