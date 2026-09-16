@@ -170,13 +170,18 @@ static int write_page(int page_index, uint8_t *data)
 		return EXIT_FAILURE;
 	}
 
-	/* Wait for the operation to complete. (try to set I2C address offset until
-	   we get a success result). */
+	printf("Write in progress...\n");
+
+	/* Wait for the EEPROM internal write cycle. */
+	usleep(5000);
+
 	do {
-		printf("Write in progress...\n");
-		ret = ldx_i2c_write(i2c_bus, i2c_address, write_data, (uint16_t)eeprom_addr_size);
-		usleep(1);
+		ret = ldx_i2c_write(i2c_bus, i2c_address, write_data,
+						    (uint16_t)eeprom_addr_size);
+		if (ret == EXIT_FAILURE)
+			usleep(1000);
 	} while (ret == EXIT_FAILURE);
+
 	printf("Write finished!\n");
 
 	free(write_data);
