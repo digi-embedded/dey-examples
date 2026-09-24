@@ -95,6 +95,28 @@
         });
 
         function loadExample(exampleURL) {
+            if (exampleURL.startsWith('npu_stream.html?')) {
+                const session = new URLSearchParams(exampleURL.split('?')[1]).get('session');
+                const back = document.getElementById('back-button').parentElement;
+                back.href = 'npu.html';
+                let leaving = false;
+                function leave(event, destination) {
+                    event.preventDefault();
+                    if (leaving) return;
+                    leaving = true;
+                    document.getElementById('back-button').textContent = 'Closing...';
+                    $.ajax({url: 'http://' + getServerAddress() + '/ajax/stop_npu_demo',
+                        type: 'POST', data: JSON.stringify({session: session}), timeout: 12000})
+                        .always(function() { location.href = destination; });
+                }
+                back.addEventListener('click', function(event) { leave(event, 'npu.html'); });
+                document.getElementById('banner-link').addEventListener('click', function(event) {
+                    leave(event, 'index.html');
+                });
+                window.addEventListener('keydown', function(event) {
+                    if (event.key === 'Escape') leave(event, 'npu.html');
+                });
+            }
             if (exampleURL.startsWith("http"))
                 document.getElementById('multimedia-content').src = exampleURL;
             else
@@ -123,4 +145,3 @@
     </script>
 </body>
 </html>
-

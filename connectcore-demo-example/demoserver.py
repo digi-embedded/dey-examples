@@ -32,6 +32,7 @@ import stat
 import subprocess
 import time
 from json import JSONDecodeError
+from urllib.parse import parse_qs, urlsplit
 
 from digi.apix.bluetooth import BluetoothException, BluetoothDevice, BluetoothProfile
 from digi.apix.exceptions import DigiAPIXException
@@ -42,6 +43,8 @@ from threading import Thread, Lock
 
 from digi.ccble.exceptions import BluetoothNotSupportedException, ConnectCoreBLEException
 from digi.ccble.service import BLEInterface, ConnectCoreBLEService
+
+browser_demo = None
 
 # Constants.
 APP_NAME = "Demo server"
@@ -132,6 +135,23 @@ class RequestHandler(http.server.SimpleHTTPRequestHandler):
         """
         Override.
         """
+        if urlsplit(self.path).path == '/ajax/npu_frame':
+            if browser_demo is None:
+                self.send_error(404, 'Browser NPU demos are not supported on this platform')
+                return
+            token = parse_qs(urlsplit(self.path).query).get('session', [''])[0]
+            frame = browser_demo.read_frame(token)
+            self.send_response(200 if frame else 204)
+            self.send_header('Content-Type', 'image/jpeg')
+            self.send_header('Cache-Control', 'no-store')
+            self.send_header('Content-Length', str(len(frame) if frame else 0))
+            self.end_headers()
+            if frame:
+                try:
+                    self.wfile.write(frame)
+                except (BrokenPipeError, ConnectionResetError):
+                    pass
+            return
         if re.search("/ping", self.path) is not None:
             # Set the response headers.
             self._set_headers(200)
@@ -145,6 +165,10 @@ class RequestHandler(http.server.SimpleHTTPRequestHandler):
         """
         Override.
         """
+        if (browser_demo is None and urlsplit(self.path).path in
+                ('/ajax/enroll_npu_face', '/ajax/stop_npu_demo')):
+            self.send_error(404, 'Browser NPU demos are not supported on this platform')
+            return
         if re.search("/ajax/get_device_type", self.path) is not None:
             # Set the response headers.
             self._set_headers(200)
@@ -668,19 +692,36 @@ class RequestHandler(http.server.SimpleHTTPRequestHandler):
                         break
                 if script:
                     # Execute the demo.
-                    exec_cmd_nowait(script)
-                    self.wfile.write(json.dumps({"id": demo_id}).encode(encoding="utf_8"))
+                    if platform_id == 'ccimx95-dvk':
+                        result = browser_demo.start(demo_id, script)
+                    else:
+                        exec_cmd_nowait(script)
+                        result = {"id": demo_id}
+                    self.wfile.write(json.dumps(result).encode(encoding="utf_8"))
                 else:
                     self.wfile.write(json.dumps({"error": "NPU demo launch script not found."}).encode(encoding="utf_8"))
             else:
                 self.wfile.write(json.dumps({"error": "NPU demo not found."}).encode(encoding="utf_8"))
+        elif urlsplit(self.path).path == '/ajax/enroll_npu_face':
+            self._set_headers(200)
+            data = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+            self.wfile.write(json.dumps(browser_demo.enroll(
+                data.get('session'), data.get('name'))).encode())
+        elif urlsplit(self.path).path == '/ajax/stop_npu_demo':
+            self._set_headers(200)
+            data = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+            self.wfile.write(json.dumps(browser_demo.stop(data.get('session'))).encode())
         elif re.search("/ajax/is_npu_demo_running", self.path) is not None:
             # Set the response headers.
             self._set_headers(200)
             # Get the JSON data.
             data = self.rfile.read(int(self.headers["Content-Length"]))
             # Get the demo ID.
-            demo_id = json.loads(data.decode("utf-8")).get("demo_id", None)
+            request = json.loads(data.decode("utf-8"))
+            demo_id = request.get("demo_id", None)
+            if request.get('session') and browser_demo is not None:
+                self.wfile.write(json.dumps(browser_demo.status(demo_id, request['session'])).encode())
+                return
             # Return whether demo is running or not.
             self.wfile.write(json.dumps({"id": demo_id, "is_running": is_npu_demo_running(demo_id)}).encode(encoding="utf_8"))
         else:
@@ -2189,6 +2230,8 @@ def main():
     """
     Main function to listen to XBee status changes.
     """
+    global browser_demo
+
     parser = argparse.ArgumentParser(description='Device demo server',
                                      add_help=True,
                                      formatter_class=argparse.ArgumentDefaultsHelpFormatter)
@@ -2204,6 +2247,9 @@ def main():
     args = parser.parse_args()
 
     init_log(args.log, args.log_console)
+
+    if get_platform_id() == 'ccimx95-dvk':
+        from npu_browser import browser_demo
 
     # Create the HTTP server and start it.
     socketserver.ThreadingTCPServer.allow_reuse_address = True

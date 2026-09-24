@@ -155,7 +155,16 @@ function runNPUDemo(npuDemoID) {
 // Processes the response of the run NPU demo request.
 function processRunNPUDemoResponse(response) {
     // Check if there was any error in the request.
-    checkErrorResponse(response, false);
+    if (checkErrorResponse(response, false)) {
+        showLoadingPopup(false);
+        return;
+    }
+    if (response.display_mode === 'browser') {
+        const content = 'npu_stream.html?demo_id=' + encodeURIComponent(response.id) +
+            '&session=' + encodeURIComponent(response.session);
+        location.href = 'multimedia_viewer.html?exampleURL=' + encodeURIComponent(content);
+        return;
+    }
     demoID = response[ID_ID];
     // Start timer to check whether demo is running.
     blackFrame = document.getElementById('black_frame');

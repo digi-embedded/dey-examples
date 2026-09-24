@@ -25,6 +25,10 @@
         {
           "platform": "ccimx93-dvk",
           "launch_script": "/etc/demos/scripts/launch_eiq_demo_object_detection.sh"
+        },
+        {
+          "platform": "ccimx95-dvk",
+          "launch_script": "/etc/demos/scripts/launch_nxp_npu_demo_object_detection.sh"
         }
       ]
     },
@@ -37,6 +41,10 @@
         {
           "platform": "ccmp255-dvk",
           "launch_script": "/etc/demos/scripts/launch_npu_demo_image_classification.sh"
+        },
+        {
+          "platform": "ccimx95-dvk",
+          "launch_script": "/etc/demos/scripts/launch_nxp_npu_demo_image_classification.sh"
         }
       ]
     },
@@ -65,9 +73,21 @@
       ]
     },
     {
-      "id": "face_recognition",
-      "name": "Face Recognition",
+      "id": "face_detection",
+      "name": "Face Detection",
       "preview_image": "npu_face_recognition.png",
+      "description": "This demo detects human faces in real-time using a camera, showcasing the NPU's ability to efficiently process visual data for applications like people counting, access control, and video analytics.",
+      "compatible_platforms": [
+        {
+          "platform": "ccimx95-dvk",
+          "launch_script": "/etc/demos/scripts/launch_nxp_npu_demo_face_detection.sh"
+        }
+      ]
+    },
+    {
+      "id": "person_recognition",
+      "name": "Person Recognition",
+      "preview_image": "npu_person_recognition.png",
       "description": "This demo detects and recognizes human faces in real-time using a camera, showcasing the NPU's ability to process visual data efficiently for security systems, personalized user experiences, and access control applications.",
       "compatible_platforms": [
         {
@@ -77,6 +97,10 @@
         {
           "platform": "ccimx93-dvk",
           "launch_script": "/etc/demos/scripts/launch_eiq_demo_face_recognition.sh"
+        },
+        {
+          "platform": "ccimx95-dvk",
+          "launch_script": "/etc/demos/scripts/launch_nxp_npu_demo_face_recognition.sh"
         }
       ]
     },

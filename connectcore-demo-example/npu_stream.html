@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digi Demo - ML inference</title>
+    <style>
+        html, body { margin: 0; width: 100%; height: 100%; background: #111; color: white; font-family: sans-serif; }
+        body { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        #video { display: none; width: 100%; min-height: 0; flex: 1; object-fit: contain; }
+        #status { position: absolute; background: #20252b; padding: 18px; border-radius: 6px; }
+        #enroll { flex-shrink: 0; padding: 12px; background: #20252b; width: 100%; box-sizing: border-box; }
+        #enroll input, #enroll button { font: inherit; padding: 8px; margin-left: 8px; }
+        #enroll-result { margin-left: 12px; }
+    </style>
+</head>
+<body>
+    <form id="enroll" hidden>
+        <label>Name <input id="face-name" maxlength="32" pattern="[A-Za-z0-9_-]+" title="Use 1-32 letters, digits, underscores or hyphens" required autocomplete="off"></label>
+        <button id="register-face" type="submit">Register face</button>
+        <span id="enroll-result" role="status">Keep only the face to register in view.</span>
+    </form>
+    <img id="video" alt="Live ML inference">
+    <div id="status" role="status">Starting camera and inference...</div>
+    <script src="./static/js/npu_stream.js"></script>
+</body>
+</html>
