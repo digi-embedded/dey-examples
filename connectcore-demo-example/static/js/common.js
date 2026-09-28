@@ -546,6 +546,8 @@ function updateAvailableSections() {
                 toastr.error("Could not get device type");
                 return;
             }
+            // All pages request the device type here, including ML and Network.
+            updateFieldValue(ID_DEVICE_NAME, data[ID_DEVICE_TYPE].toUpperCase());
             // Update multimedia section.
             switch (data[ID_DEVICE_TYPE]) {
                 case CCIMX6ULSBC.DEVICE_TYPE:
