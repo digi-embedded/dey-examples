@@ -26,7 +26,7 @@ const ID_UPDATE_FIRMWARE_PROGRESS = "update_firmware_progress";
 const ID_UPDATE_FIRMWARE_PROGRESS_BAR = "update_firmware_progress_bar";
 const ID_UPDATE_FIRMWARE_PROGRESS_MESSAGE = "update_firmware_progress_message";
 const ID_UPDATE_FIRMWARE_PROGRESS_TITLE = "update_firmware_progress_title";
-const ID_UPDATE_RUNNING = "update_running";
+const ID_UPDATE_RUNNING = "update-running";
 
 const CLASS_FIRMWARE_TAB = "firmware-tab";
 const CLASS_FIRMWARE_TAB_HEADER = "firmware-tab-header";

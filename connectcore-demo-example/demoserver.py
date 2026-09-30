@@ -604,7 +604,7 @@ class RequestHandler(http.server.SimpleHTTPRequestHandler):
             # Set the response headers.
             self._set_headers(200)
 
-            is_running = (fw_process.poll() is not None) if fw_process else False
+            is_running = (fw_process.poll() is None) if fw_process else False
 
             log.debug("Update firmware is running %s", is_running)
 
