@@ -755,46 +755,46 @@ function updateDataPointValue(streamID, value) {
             updateValueWithEffect(ID_ETHERNET0_STATE, onOffStatus(value));
             break;
         case STREAM_ETHERNET0_READ_BYTES:
-            updateValueWithEffect(ID_ETHERNET0_READ_DATA, sizeToHumanRead(value));
+            updateValueWithEffect(ID_ETHERNET0_READ_DATA, sizeToHumanRead(value, false));
             break;
         case STREAM_ETHERNET0_SENT_BYTES:
-            updateValueWithEffect(ID_ETHERNET0_SENT_DATA, sizeToHumanRead(value));
+            updateValueWithEffect(ID_ETHERNET0_SENT_DATA, sizeToHumanRead(value, false));
             break;
         case STREAM_ETHERNET1_STATE:
             updateValueWithEffect(ID_ETHERNET1_STATE, onOffStatus(value));
             break;
         case STREAM_ETHERNET1_READ_BYTES:
-            updateValueWithEffect(ID_ETHERNET1_READ_DATA, sizeToHumanRead(value));
+            updateValueWithEffect(ID_ETHERNET1_READ_DATA, sizeToHumanRead(value, false));
             break;
         case STREAM_ETHERNET1_SENT_BYTES:
-            updateValueWithEffect(ID_ETHERNET1_SENT_DATA, sizeToHumanRead(value));
+            updateValueWithEffect(ID_ETHERNET1_SENT_DATA, sizeToHumanRead(value, false));
             break;
         case STREAM_ETHERNET2_STATE:
             updateValueWithEffect(ID_ETHERNET2_STATE, onOffStatus(value));
             break;
         case STREAM_ETHERNET2_READ_BYTES:
-            updateValueWithEffect(ID_ETHERNET2_READ_DATA, sizeToHumanRead(value));
+            updateValueWithEffect(ID_ETHERNET2_READ_DATA, sizeToHumanRead(value, false));
             break;
         case STREAM_ETHERNET2_SENT_BYTES:
-            updateValueWithEffect(ID_ETHERNET2_SENT_DATA, sizeToHumanRead(value));
+            updateValueWithEffect(ID_ETHERNET2_SENT_DATA, sizeToHumanRead(value, false));
             break;
         case STREAM_WIFI_STATE:
             updateValueWithEffect(ID_WIFI_STATE, onOffStatus(value));
             break;
         case STREAM_WIFI_READ_BYTES:
-            updateValueWithEffect(ID_WIFI_READ_DATA, sizeToHumanRead(value));
+            updateValueWithEffect(ID_WIFI_READ_DATA, sizeToHumanRead(value, false));
             break;
         case STREAM_WIFI_SENT_BYTES:
-            updateValueWithEffect(ID_WIFI_SENT_DATA, sizeToHumanRead(value));
+            updateValueWithEffect(ID_WIFI_SENT_DATA, sizeToHumanRead(value, false));
             break;
         case STREAM_BT_STATE:
             updateValueWithEffect(ID_BT_STATE, onOffStatus(value));
             break;
         case STREAM_BT_READ_BYTES:
-            updateValueWithEffect(ID_BT_READ_DATA, sizeToHumanRead(value));
+            updateValueWithEffect(ID_BT_READ_DATA, sizeToHumanRead(value, false));
             break;
         case STREAM_BT_SENT_BYTES:
-            updateValueWithEffect(ID_BT_SENT_DATA, sizeToHumanRead(value));
+            updateValueWithEffect(ID_BT_SENT_DATA, sizeToHumanRead(value, false));
             break;
     }
 }
