@@ -564,7 +564,7 @@ class RequestHandler(http.server.SimpleHTTPRequestHandler):
             # Send the JSON value.
             self.wfile.write("{}".encode(encoding="utf_8"))
 
-            exec_cmd("reboot")
+            exec_cmd("systemd-run --system --wait --collect /usr/sbin/reboot")
         elif re.search("/ajax/update_firmware", self.path) is not None:
             global fw_process
 
@@ -583,13 +583,14 @@ class RequestHandler(http.server.SimpleHTTPRequestHandler):
                     os.remove(update_path)
                 shutil.move(path, update_path)
                 path = update_path
-            cmd = "update-firmware %s" % path
+            cmd = ["systemd-run", "--system", "--wait", "--collect",
+                   "/bin/sh", "-c", 'exec /usr/bin/update-firmware "$1"', "sh", path]
             log.debug("Update cmd: %s", cmd)
 
             try:
                 fw_process = subprocess.Popen(cmd, stdout=subprocess.PIPE,
                                               stderr=subprocess.STDOUT,
-                                              shell=True, text=True)
+                                              text=True)
                 self.wfile.write("{}".encode(encoding="utf_8"))
             except OSError as e:
                 log.error("Error updating firmware '%s': %s", path, e.strerror)
