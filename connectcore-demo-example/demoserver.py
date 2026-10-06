@@ -564,7 +564,8 @@ class RequestHandler(http.server.SimpleHTTPRequestHandler):
             # Send the JSON value.
             self.wfile.write("{}".encode(encoding="utf_8"))
 
-            exec_cmd("systemd-run --system --wait --collect /usr/sbin/reboot")
+            exec_cmd("systemd-run --system --wait --collect /usr/sbin/reboot"
+                     if os.path.isdir("/run/systemd/system") else "reboot")
         elif re.search("/ajax/update_firmware", self.path) is not None:
             global fw_process
 
@@ -583,8 +584,10 @@ class RequestHandler(http.server.SimpleHTTPRequestHandler):
                     os.remove(update_path)
                 shutil.move(path, update_path)
                 path = update_path
-            cmd = ["systemd-run", "--system", "--wait", "--collect",
-                   "/bin/sh", "-c", 'exec /usr/bin/update-firmware "$1"', "sh", path]
+            cmd = ["update-firmware", path]
+            if os.path.isdir("/run/systemd/system"):
+                cmd = ["systemd-run", "--system", "--wait", "--collect",
+                       "/bin/sh", "-c", 'exec /usr/bin/update-firmware "$1"', "sh", path]
             log.debug("Update cmd: %s", cmd)
 
             try:
